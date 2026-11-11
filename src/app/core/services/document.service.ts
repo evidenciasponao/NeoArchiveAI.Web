@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { Document } from '../models/document.model';
+import { OcrResponse } from '../models/ocr-response.model';
 
 export interface UpdateDocumentRequest {
   title: string;
@@ -28,6 +29,15 @@ export class DocumentService {
   getDocumentById(id: string): Observable<Document> {
     return this.http.get<Document>(
       `${this.apiUrl}/${id}`
+    );
+  }
+
+  extractText(documentId: string): Observable<OcrResponse> {
+    const ocrApiUrl = this.apiUrl.replace(/\/Documents$/, '/Ocr');
+
+    return this.http.post<OcrResponse>(
+      `${ocrApiUrl}/${documentId}`,
+      null
     );
   }
 

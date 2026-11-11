@@ -19,6 +19,14 @@ export const routes: Routes = [
         .then(m => m.Dashboard)
   },
 
+  {
+    path: 'categories',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/categories/categories')
+        .then(m => m.Categories)
+  },
+
   // Document Upload - Must be before dynamic :id route
   {
     path: 'documents/upload',

@@ -14,6 +14,8 @@ import {
 } from '@angular/router';
 
 import { Document } from '../../../../core/models/document.model';
+import { Category } from '../../../../core/models/category.model';
+import { CategoryService } from '../../../../core/services/category.service';
 
 import {
   DocumentService,
@@ -33,13 +35,18 @@ export class DocumentDetails implements OnInit {
 
   private readonly route = inject(ActivatedRoute);
   private readonly documentService = inject(DocumentService);
+  private readonly categoryService = inject(CategoryService);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   document: Document | null = null;
+  categories: Category[] = [];
+  isLoadingCategories = false;
 
   isLoading = true;
   isEditing = false;
   isSaving = false;
+  isExtractingText = false;
+  extractedText: string | null = null;
 
   editTitle = '';
   editDescription = '';
@@ -47,12 +54,27 @@ export class DocumentDetails implements OnInit {
 
   successMessage = '';
   errorMessage = '';
+  ocrErrorMessage = '';
 
   ngOnInit(): void {
 
     console.log('DOCUMENT DETAILS: ngOnInit');
 
     const id = this.route.snapshot.paramMap.get('id');
+
+    this.isLoadingCategories = true;
+    this.categoryService.getCategories().subscribe({
+      next: categories => {
+        this.categories = categories;
+        this.isLoadingCategories = false;
+        this.changeDetector.detectChanges();
+      },
+      error: error => {
+        console.error('Failed to load categories:', error);
+        this.isLoadingCategories = false;
+        this.changeDetector.detectChanges();
+      }
+    });
 
     console.log('DOCUMENT ID:', id);
 
@@ -131,6 +153,39 @@ export class DocumentDetails implements OnInit {
     this.errorMessage = '';
   }
 
+  categoryName(id: string): string {
+    return this.categories.find(category => category.id === id)?.name ?? id;
+  }
+
+  extractText(): void {
+    if (!this.document || this.isExtractingText || this.isEditing) {
+      return;
+    }
+
+    this.isExtractingText = true;
+    this.ocrErrorMessage = '';
+    this.changeDetector.detectChanges();
+
+    this.documentService.extractText(this.document.id).subscribe({
+      next: response => {
+        this.extractedText = response.extractedText;
+        this.isExtractingText = false;
+        this.changeDetector.detectChanges();
+      },
+      error: error => {
+        console.error('Failed to extract document text:', error);
+
+        const apiMessage = error?.error?.message ?? error?.error;
+        this.ocrErrorMessage = typeof apiMessage === 'string' && apiMessage.trim()
+          ? apiMessage
+          : 'Unable to extract text from this document. Please try again.';
+
+        this.isExtractingText = false;
+        this.changeDetector.detectChanges();
+      }
+    });
+  }
+
   saveChanges(): void {
 
     if (!this.document || this.isSaving) {
@@ -148,6 +203,11 @@ export class DocumentDetails implements OnInit {
 
     if (!categoryId) {
       this.errorMessage = 'Category ID is required.';
+      return;
+    }
+
+    if (!this.categories.some(category => category.id === categoryId)) {
+      this.errorMessage = 'Select a valid category.';
       return;
     }
 

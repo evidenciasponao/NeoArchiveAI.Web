@@ -88,6 +88,7 @@
 
 .document-actions {
   display: flex;
+  gap: 12px;
   justify-content: flex-end;
   margin-bottom: 20px;
 }
@@ -160,7 +161,8 @@
   }
 
   input,
-  textarea {
+  textarea,
+  select {
     width: 100%;
     padding: 13px 15px;
     background: #172033;
@@ -202,6 +204,27 @@
   padding: 14px 16px;
   border-radius: 8px;
   font-size: 14px;
+}
+
+.ocr-result {
+  margin-bottom: 24px;
+  padding: 20px;
+  background: #172033;
+  border: 1px solid #334155;
+  border-radius: 10px;
+
+  h3 {
+    margin: 0 0 12px;
+    font-size: 18px;
+  }
+
+  pre {
+    margin: 0;
+    color: #cbd5e1;
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 }
 
 .success-message {
@@ -319,6 +342,14 @@
 
   .back-button {
     width: 100%;
+  }
+
+  .document-actions {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
   }
 
   .document-card {

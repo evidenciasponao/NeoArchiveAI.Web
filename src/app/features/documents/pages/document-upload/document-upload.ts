@@ -1,20 +1,23 @@
-import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
 import { AuthService } from '../../../../core/services/auth.service';
+import { Category } from '../../../../core/models/category.model';
+import { CategoryService } from '../../../../core/services/category.service';
 import { DocumentService } from '../../../../core/services/document.service';
 
 @Component({
   selector: 'app-document-upload',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './document-upload.html',
   styleUrl: './document-upload.scss'
 })
-export class DocumentUpload {
+export class DocumentUpload implements OnInit {
 
   private readonly authService = inject(AuthService);
   private readonly documentService = inject(DocumentService);
+  private readonly categoryService = inject(CategoryService);
   private readonly router = inject(Router);
 
   readonly currentUser = this.authService.currentUser;
@@ -22,11 +25,27 @@ export class DocumentUpload {
   title = '';
   description = '';
   categoryId = '';
+  categories: Category[] = [];
+  isLoadingCategories = true;
 
   selectedFile: File | null = null;
 
   isUploading = false;
   errorMessage = '';
+
+  ngOnInit(): void {
+    this.categoryService.getCategories().subscribe({
+      next: categories => {
+        this.categories = categories;
+        this.isLoadingCategories = false;
+      },
+      error: error => {
+        console.error('Failed to load categories:', error);
+        this.isLoadingCategories = false;
+        this.errorMessage = 'Unable to load categories.';
+      }
+    });
+  }
 
   onFileSelected(event: Event): void {
 
@@ -63,6 +82,11 @@ export class DocumentUpload {
 
     if (!this.categoryId) {
       this.errorMessage = 'Category is required.';
+      return;
+    }
+
+    if (!this.categories.some(category => category.id === this.categoryId)) {
+      this.errorMessage = 'Select a valid category.';
       return;
     }
 

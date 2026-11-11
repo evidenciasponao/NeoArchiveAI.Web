@@ -66,7 +66,8 @@
 
 
 .form-group input,
-.form-group textarea {
+.form-group textarea,
+.form-group select {
   width: 100%;
   box-sizing: border-box;
 
@@ -86,13 +87,27 @@
 
 
 .form-group input:focus,
-.form-group textarea:focus {
+.form-group textarea:focus,
+.form-group select:focus {
   border-color: #2563eb;
 }
 
 
 .form-group textarea {
   resize: vertical;
+}
+
+.form-group select {
+  cursor: pointer;
+}
+
+.category-hint {
+  margin: -12px 0 24px;
+  color: #94a3b8;
+}
+
+.category-hint a {
+  color: #93c5fd;
 }
 
 

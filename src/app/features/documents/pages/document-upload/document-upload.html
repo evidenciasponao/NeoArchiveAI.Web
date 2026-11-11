@@ -60,17 +60,27 @@
 
         <div class="form-group">
 
-          <label for="categoryId">
-            Category ID
-          </label>
+          <label for="categoryId">Category</label>
 
-          <input
+          <select
             id="categoryId"
-            type="text"
             name="categoryId"
             [(ngModel)]="categoryId"
-            placeholder="Category GUID"
-          />
+            required
+            [disabled]="isLoadingCategories || categories.length === 0">
+            <option value="" disabled>
+              {{ isLoadingCategories ? 'Loading categories...' : 'Select a category' }}
+            </option>
+            @for (category of categories; track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+
+          @if (!isLoadingCategories && categories.length === 0) {
+            <p class="category-hint">
+              No categories are available. <a routerLink="/categories">Create a category</a> first.
+            </p>
+          }
 
         </div>
 
