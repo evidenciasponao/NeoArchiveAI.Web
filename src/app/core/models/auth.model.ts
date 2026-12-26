@@ -1,9 +1,12 @@
+export type UserRole = 'USER' | 'ADMIN';
+
 export interface User {
   id: string;
   firstName: string;
   lastName: string;
   email: string;
   isEmailConfirmed: boolean;
+  role: UserRole;
 }
 
 export interface LoginRequest {

@@ -1,15 +1,29 @@
+
 <section class="documents-page">
 
   <header class="documents-header">
+
     <div>
       <h1>Documents</h1>
       <p>Manage your documents in NeoArchiveAI.</p>
     </div>
 
-    <button type="button">
+    <button
+      type="button"
+      routerLink="/documents/upload"
+    >
       Upload Document
     </button>
+
   </header>
+
+  @if (successMessage()) {
+
+    <div class="state-message success">
+      {{ successMessage() }}
+    </div>
+
+  }
 
   @if (isLoading()) {
 
@@ -37,15 +51,54 @@
 
         <article class="document-card">
 
-          <h2>{{ document.title }}</h2>
+          <a
+            class="document-card-link"
+            [routerLink]="['/documents', document.id]"
+          >
 
-          <p class="file-name">
-            {{ document.fileName }}
-          </p>
+            <h2>
+              {{ document.title }}
+            </h2>
 
-          <span class="extension">
-            {{ document.extension }}
-          </span>
+            <p class="file-name">
+              {{ document.fileName }}
+            </p>
+
+            <span class="extension">
+              {{ document.extension }}
+            </span>
+
+          </a>
+
+          <div class="document-actions">
+
+            <button
+              type="button"
+              class="download-button"
+              [disabled]="downloadingDocumentId() !== null"
+              (click)="downloadDocument(document)"
+            >
+              @if (downloadingDocumentId() === document.id) {
+                Downloading...
+              } @else {
+                Download
+              }
+            </button>
+
+            <button
+              type="button"
+              class="delete-button"
+              [disabled]="deletingDocumentId() !== null"
+              (click)="deleteDocument(document)"
+            >
+              @if (deletingDocumentId() === document.id) {
+                Deleting...
+              } @else {
+                Delete
+              }
+            </button>
+
+          </div>
 
         </article>
 

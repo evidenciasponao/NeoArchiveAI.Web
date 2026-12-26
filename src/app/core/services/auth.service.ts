@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { ApiService } from './api.service';
 
 import {
   LoginRequest,
@@ -12,18 +12,16 @@ import {
   providedIn: 'root'
 })
 export class AuthService {
-  private readonly apiUrl = 'http://localhost:5263/api/auth';
-
   private readonly tokenKey = 'neoarchive_access_token';
   private readonly userKey = 'neoarchive_user';
 
   readonly currentUser = signal<User | null>(this.loadUser());
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly api: ApiService) {}
 
   login(request: LoginRequest): Observable<LoginResponse> {
-    return this.http
-      .post<LoginResponse>(`${this.apiUrl}/login`, request)
+    return this.api
+      .post<LoginResponse>('auth/login', request)
       .pipe(
         tap(response => {
           sessionStorage.setItem(

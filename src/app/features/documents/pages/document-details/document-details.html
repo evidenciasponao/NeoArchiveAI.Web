@@ -1,0 +1,310 @@
+
+<section class="document-details-page">
+
+  <header class="document-details-header">
+
+    <div>
+      <h1>Document Details</h1>
+      <p>View and manage your document information.</p>
+    </div>
+
+    <a
+      routerLink="/documents"
+      class="back-button">
+      Back to Documents
+    </a>
+
+  </header>
+
+  @if (isLoading) {
+
+    <div class="state-card">
+      <p>Loading document...</p>
+    </div>
+
+  } @else if (document) {
+
+    <article class="document-card">
+
+      @if (successMessage) {
+        <div class="success-message">
+          {{ successMessage }}
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <div class="document-card-header">
+
+        <div>
+          <h2>{{ document.title }}</h2>
+          <p>{{ document.fileName }}</p>
+        </div>
+
+        <span class="document-extension">
+          {{ document.extension }}
+        </span>
+
+      </div>
+
+      @if (isEditing) {
+
+        <form
+          class="document-edit-form"
+          (ngSubmit)="saveChanges()">
+
+          <h3>Edit Document</h3>
+
+          <div class="form-group">
+
+            <label for="title">Title</label>
+
+            <input
+              id="title"
+              type="text"
+              name="title"
+              [(ngModel)]="editTitle"
+              maxlength="200"
+              required
+              [disabled]="isSaving">
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="description">Description</label>
+
+            <textarea
+              id="description"
+              name="description"
+              [(ngModel)]="editDescription"
+              maxlength="1000"
+              rows="4"
+              [disabled]="isSaving">
+            </textarea>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="categoryId">Category</label>
+
+            <select
+              id="categoryId"
+              name="categoryId"
+              [(ngModel)]="editCategoryId"
+              required
+              [disabled]="isSaving || isLoadingCategories || categories.length === 0">
+              <option value="" disabled>
+                {{ isLoadingCategories ? 'Loading categories...' : 'Select a category' }}
+              </option>
+              @for (category of categories; track category.id) {
+                <option [value]="category.id">{{ category.name }}</option>
+              }
+            </select>
+
+          </div>
+
+          <div class="form-actions">
+
+            <button
+              type="submit"
+              class="save-button"
+              [disabled]="isSaving">
+
+              {{ isSaving ? 'Saving...' : 'Save Changes' }}
+
+            </button>
+
+            <button
+              type="button"
+              class="cancel-button"
+              [disabled]="isSaving"
+              (click)="cancelEditing()">
+
+              Cancel
+
+            </button>
+
+          </div>
+
+        </form>
+
+      } @else {
+
+        <div class="document-actions">
+
+          <button
+            type="button"
+            class="edit-button"
+            [disabled]="isExtractingText || isAnalyzing"
+            (click)="extractText()">
+
+            {{ isExtractingText ? 'Processing OCR...' : 'Extract Text (OCR)' }}
+
+          </button>
+
+          <button
+            type="button"
+            class="edit-button"
+            [disabled]="isAnalyzing || isExtractingText"
+            (click)="analyzeDocument()">
+
+            {{ isAnalyzing ? 'Analyzing document...' : 'Analyze with AI' }}
+
+          </button>
+
+          <button
+            type="button"
+            class="edit-button"
+            (click)="startEditing()">
+
+            Edit Document
+
+          </button>
+
+        </div>
+
+        @if (ocrErrorMessage) {
+          <div class="error-message" role="alert">
+            {{ ocrErrorMessage }}
+          </div>
+        }
+
+        @if (extractedText !== null) {
+          <section class="ocr-result" aria-labelledby="ocr-result-title">
+            <h3 id="ocr-result-title">Extracted Text</h3>
+            <pre>{{ extractedText }}</pre>
+          </section>
+        }
+
+        @if (aiErrorMessage) {
+          <div class="error-message" role="alert">
+            {{ aiErrorMessage }}
+          </div>
+        }
+
+        @if (aiAnalysis) {
+          <section class="ai-analysis-result" aria-labelledby="ai-analysis-title">
+            <h3 id="ai-analysis-title">AI Analysis</h3>
+
+            <div class="ai-analysis-field">
+              <span class="info-label">Summary</span>
+              <p>{{ aiAnalysis.analysis.summary }}</p>
+            </div>
+
+            <div class="ai-analysis-field">
+              <span class="info-label">Keywords</span>
+              <ul>
+                @for (keyword of aiAnalysis.analysis.keywords; track $index) {
+                  <li>{{ keyword }}</li>
+                }
+              </ul>
+            </div>
+
+            <div class="ai-analysis-field">
+              <span class="info-label">Suggested category</span>
+              <p>{{ aiAnalysis.analysis.suggestedCategory }}</p>
+            </div>
+
+            <div class="ai-analysis-field">
+              <span class="info-label">Tags</span>
+              <ul>
+                @for (tag of aiAnalysis.analysis.tags; track $index) {
+                  <li>{{ tag }}</li>
+                }
+              </ul>
+            </div>
+
+            <div class="ai-analysis-field">
+              <span class="info-label">Confidence</span>
+              <p>{{ aiAnalysis.analysis.confidence }}</p>
+            </div>
+          </section>
+        }
+
+        <div class="document-info-grid">
+
+          <div class="info-item">
+            <span class="info-label">Description</span>
+            <span class="info-value">{{ document.description }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">File name</span>
+            <span class="info-value">{{ document.fileName }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">Extension</span>
+            <span class="info-value">{{ document.extension }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">MIME type</span>
+            <span class="info-value">{{ document.mimeType }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">Size</span>
+            <span class="info-value">{{ document.size }} bytes</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">Category</span>
+            <span class="info-value">{{ categoryName(document.categoryId) }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">Uploaded by</span>
+            <span class="info-value">{{ document.uploadedBy }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">Document ID</span>
+            <span class="info-value document-id">{{ document.id }}</span>
+          </div>
+
+        </div>
+
+        <div class="document-metadata">
+
+          <div>
+            <span class="info-label">Storage path</span>
+            <span class="metadata-value">{{ document.storagePath }}</span>
+          </div>
+
+          <div>
+            <span class="info-label">Hash</span>
+            <span class="metadata-value">{{ document.hash }}</span>
+          </div>
+
+        </div>
+
+      }
+
+    </article>
+
+  } @else {
+
+    <div class="state-card error-state">
+
+      <h2>Document not found</h2>
+
+      <p>
+        The requested document could not be loaded.
+      </p>
+
+      <a routerLink="/documents" class="back-button">
+        Back to Documents
+      </a>
+
+    </div>
+
+  }
+
+</section>
