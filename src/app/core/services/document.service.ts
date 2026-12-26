@@ -1,10 +1,11 @@
 
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+import { ApiService } from './api.service';
 import { Document } from '../models/document.model';
 import { OcrResponse } from '../models/ocr-response.model';
+import { AiAnalysisResponse } from '../models/ai-analysis.model';
 
 export interface UpdateDocumentRequest {
   title: string;
@@ -17,26 +18,24 @@ export interface UpdateDocumentRequest {
 })
 export class DocumentService {
 
-  private readonly http = inject(HttpClient);
-
-  private readonly apiUrl =
-    'http://192.168.1.32:5263/api/Documents';
+  private readonly api = inject(ApiService);
+  private readonly endpoint = 'Documents';
 
   getDocuments(): Observable<Document[]> {
-    return this.http.get<Document[]>(this.apiUrl);
+    return this.api.get<Document[]>(this.endpoint);
   }
 
   getDocumentById(id: string): Observable<Document> {
-    return this.http.get<Document>(
-      `${this.apiUrl}/${id}`
-    );
+    return this.api.get<Document>(`${this.endpoint}/${id}`);
   }
 
   extractText(documentId: string): Observable<OcrResponse> {
-    const ocrApiUrl = this.apiUrl.replace(/\/Documents$/, '/Ocr');
+    return this.api.post<OcrResponse>(`Ocr/${documentId}`, null);
+  }
 
-    return this.http.post<OcrResponse>(
-      `${ocrApiUrl}/${documentId}`,
+  analyzeDocument(documentId: string): Observable<AiAnalysisResponse> {
+    return this.api.post<AiAnalysisResponse>(
+      `ai/analyze/${documentId}`,
       null
     );
   }
@@ -57,10 +56,7 @@ export class DocumentService {
     formData.append('CategoryId', categoryId);
     formData.append('UploadedBy', uploadedBy);
 
-    return this.http.post<Document>(
-      this.apiUrl,
-      formData
-    );
+    return this.api.post<Document>(this.endpoint, formData);
   }
 
   updateDocument(
@@ -68,24 +64,14 @@ export class DocumentService {
     request: UpdateDocumentRequest
   ): Observable<void> {
 
-    return this.http.put<void>(
-      `${this.apiUrl}/${id}`,
-      request
-    );
+    return this.api.put<void>(`${this.endpoint}/${id}`, request);
   }
 
   deleteDocument(id: string): Observable<void> {
-    return this.http.delete<void>(
-      `${this.apiUrl}/${id}`
-    );
+    return this.api.delete<void>(`${this.endpoint}/${id}`);
   }
 
   downloadDocument(id: string): Observable<Blob> {
-    return this.http.get(
-      `${this.apiUrl}/${id}/download`,
-      {
-        responseType: 'blob'
-      }
-    );
+    return this.api.getBlob(`${this.endpoint}/${id}/download`);
   }
 }

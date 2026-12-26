@@ -14,6 +14,7 @@ import {
 } from '@angular/router';
 
 import { Document } from '../../../../core/models/document.model';
+import { AiAnalysisResponse } from '../../../../core/models/ai-analysis.model';
 import { Category } from '../../../../core/models/category.model';
 import { CategoryService } from '../../../../core/services/category.service';
 
@@ -47,6 +48,8 @@ export class DocumentDetails implements OnInit {
   isSaving = false;
   isExtractingText = false;
   extractedText: string | null = null;
+  isAnalyzing = false;
+  aiAnalysis: AiAnalysisResponse | null = null;
 
   editTitle = '';
   editDescription = '';
@@ -55,6 +58,7 @@ export class DocumentDetails implements OnInit {
   successMessage = '';
   errorMessage = '';
   ocrErrorMessage = '';
+  aiErrorMessage = '';
 
   ngOnInit(): void {
 
@@ -181,6 +185,41 @@ export class DocumentDetails implements OnInit {
           : 'Unable to extract text from this document. Please try again.';
 
         this.isExtractingText = false;
+        this.changeDetector.detectChanges();
+      }
+    });
+  }
+
+  analyzeDocument(): void {
+    if (!this.document || this.isAnalyzing || this.isEditing) {
+      return;
+    }
+
+    const documentId = this.document.id;
+    this.isAnalyzing = true;
+    this.aiAnalysis = null;
+    this.aiErrorMessage = '';
+    this.changeDetector.detectChanges();
+
+    this.documentService.analyzeDocument(documentId).subscribe({
+      next: response => {
+        if (this.document?.id === documentId) {
+          this.aiAnalysis = response;
+        }
+        this.isAnalyzing = false;
+        this.changeDetector.detectChanges();
+      },
+      error: error => {
+        console.error('Failed to analyze document:', error);
+
+        if (this.document?.id === documentId) {
+          const apiMessage = error?.error?.message ?? error?.error;
+          this.aiErrorMessage = typeof apiMessage === 'string' && apiMessage.trim()
+            ? apiMessage
+            : 'Unable to analyze this document. Please try again.';
+        }
+
+        this.isAnalyzing = false;
         this.changeDetector.detectChanges();
       }
     });

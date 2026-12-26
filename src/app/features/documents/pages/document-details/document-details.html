@@ -141,10 +141,20 @@
           <button
             type="button"
             class="edit-button"
-            [disabled]="isExtractingText"
+            [disabled]="isExtractingText || isAnalyzing"
             (click)="extractText()">
 
             {{ isExtractingText ? 'Processing OCR...' : 'Extract Text (OCR)' }}
+
+          </button>
+
+          <button
+            type="button"
+            class="edit-button"
+            [disabled]="isAnalyzing || isExtractingText"
+            (click)="analyzeDocument()">
+
+            {{ isAnalyzing ? 'Analyzing document...' : 'Analyze with AI' }}
 
           </button>
 
@@ -169,6 +179,51 @@
           <section class="ocr-result" aria-labelledby="ocr-result-title">
             <h3 id="ocr-result-title">Extracted Text</h3>
             <pre>{{ extractedText }}</pre>
+          </section>
+        }
+
+        @if (aiErrorMessage) {
+          <div class="error-message" role="alert">
+            {{ aiErrorMessage }}
+          </div>
+        }
+
+        @if (aiAnalysis) {
+          <section class="ai-analysis-result" aria-labelledby="ai-analysis-title">
+            <h3 id="ai-analysis-title">AI Analysis</h3>
+
+            <div class="ai-analysis-field">
+              <span class="info-label">Summary</span>
+              <p>{{ aiAnalysis.analysis.summary }}</p>
+            </div>
+
+            <div class="ai-analysis-field">
+              <span class="info-label">Keywords</span>
+              <ul>
+                @for (keyword of aiAnalysis.analysis.keywords; track $index) {
+                  <li>{{ keyword }}</li>
+                }
+              </ul>
+            </div>
+
+            <div class="ai-analysis-field">
+              <span class="info-label">Suggested category</span>
+              <p>{{ aiAnalysis.analysis.suggestedCategory }}</p>
+            </div>
+
+            <div class="ai-analysis-field">
+              <span class="info-label">Tags</span>
+              <ul>
+                @for (tag of aiAnalysis.analysis.tags; track $index) {
+                  <li>{{ tag }}</li>
+                }
+              </ul>
+            </div>
+
+            <div class="ai-analysis-field">
+              <span class="info-label">Confidence</span>
+              <p>{{ aiAnalysis.analysis.confidence }}</p>
+            </div>
           </section>
         }
 
