@@ -33,4 +33,11 @@ export class ApiService {
       `${this.apiUrl}/${endpoint}`
     );
   }
+
+  getBlob(endpoint: string) {
+    return this.http.get(
+      `${this.apiUrl}/${endpoint}`,
+      { responseType: 'blob' }
+    );
+  }
 }

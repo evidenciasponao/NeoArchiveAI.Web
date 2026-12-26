@@ -1,51 +1,111 @@
-<div class="documents-page">
+
+<section class="documents-page">
 
   <header class="documents-header">
+
     <div>
       <h1>Documents</h1>
       <p>Manage your documents in NeoArchiveAI.</p>
     </div>
 
-    <button type="button">
+    <button
+      type="button"
+      routerLink="/documents/upload"
+    >
       Upload Document
     </button>
+
   </header>
 
-  <section class="documents-content">
+  @if (successMessage()) {
 
-    @if (isLoading()) {
-      <p>Loading documents...</p>
-    }
+    <div class="state-message success">
+      {{ successMessage() }}
+    </div>
 
-    @else if (documents().length === 0) {
-      <div class="empty-state">
-        <h2>No documents found</h2>
-        <p>You don't have any documents yet.</p>
-      </div>
-    }
+  }
 
-    @else {
-      <div class="documents-grid">
+  @if (isLoading()) {
 
-        @for (document of documents(); track document.id) {
-          <article class="document-card">
+    <div class="state-message">
+      Loading documents...
+    </div>
 
-            <h2>{{ document.title }}</h2>
+  } @else if (errorMessage()) {
 
-            <p>
+    <div class="state-message error">
+      {{ errorMessage() }}
+    </div>
+
+  } @else if (documents().length === 0) {
+
+    <div class="state-message">
+      No documents found.
+    </div>
+
+  } @else {
+
+    <div class="documents-grid">
+
+      @for (document of documents(); track document.id) {
+
+        <article class="document-card">
+
+          <a
+            class="document-card-link"
+            [routerLink]="['/documents', document.id]"
+          >
+
+            <h2>
+              {{ document.title }}
+            </h2>
+
+            <p class="file-name">
               {{ document.fileName }}
             </p>
 
-            <span>
+            <span class="extension">
               {{ document.extension }}
             </span>
 
-          </article>
-        }
+          </a>
 
-      </div>
-    }
+          <div class="document-actions">
 
-  </section>
+            <button
+              type="button"
+              class="download-button"
+              [disabled]="downloadingDocumentId() !== null"
+              (click)="downloadDocument(document)"
+            >
+              @if (downloadingDocumentId() === document.id) {
+                Downloading...
+              } @else {
+                Download
+              }
+            </button>
 
-</div>
+            <button
+              type="button"
+              class="delete-button"
+              [disabled]="deletingDocumentId() !== null"
+              (click)="deleteDocument(document)"
+            >
+              @if (deletingDocumentId() === document.id) {
+                Deleting...
+              } @else {
+                Delete
+              }
+            </button>
+
+          </div>
+
+        </article>
+
+      }
+
+    </div>
+
+  }
+
+</section>
